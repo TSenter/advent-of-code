@@ -1,4 +1,4 @@
-import { stat } from 'node:fs/promises';
+import { stat, readFile } from 'node:fs/promises';
 import { exit } from 'node:process';
 import { complete, debug, error, info } from './logger.js';
 import { join } from 'node:path';
@@ -29,7 +29,7 @@ async function* readLines(path: string) {
   }
 }
 
-export async function run(path: string) {
+export async function run(path: string, options: ParsedArgs) {
   if (!path || path == '') {
     error('Path is required');
     exit(1);
@@ -45,6 +45,29 @@ export async function run(path: string) {
 
   const codePath = join(path, 'index.ts');
   const inputPath = join(path, 'input.txt');
+  const solutionPath = join(path, 'solution.txt');
+  let solution: string;
+
+  if (options.check) {
+    try {
+      debug('Checking for solution file');
+      await stat(solutionPath);
+    } catch (err) {
+      error(`Solution file not found: ${solutionPath}`);
+      exit(1);
+    }
+
+    try {
+      debug(`Reading solution file: ${solutionPath}`);
+      solution = await readFile(solutionPath, 'utf-8');
+    } catch (err) {
+      error(`Failed to read solution file: ${solutionPath}`);
+      exit(1);
+    }
+
+    solution = solution.trim();
+    debug(`Found solution file content:\n  ${solution}`);
+  }
 
   debug(`Loading module: ${codePath}`);
 
@@ -86,6 +109,18 @@ export async function run(path: string) {
   info(`Completed in ${elapsed}ms`);
 
   result = String(result).trim();
+
+  if (options.check) {
+    if (result !== solution!) {
+      error(
+        `Result does not match solution:\n  Expected: ${solution!}\n  Got: ${result}`,
+      );
+      exit(1);
+    }
+
+    info('Result matches solution');
+    return result;
+  }
 
   complete(result);
 

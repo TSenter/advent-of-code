@@ -12,6 +12,7 @@ export interface ParsedArgs {
   'log-level'?: string;
   quiet?: boolean;
   day?: string[];
+  check?: boolean;
   help?: boolean;
 }
 
@@ -19,6 +20,7 @@ export interface Options {
   logLevel: LogLevel;
   quiet: boolean;
   day: string[];
+  check: boolean;
   help: boolean;
 }
 
@@ -36,6 +38,10 @@ export async function run(path: string) {
       type: 'string',
       short: 'd',
       multiple: true,
+    },
+    check: {
+      type: 'boolean',
+      short: 'c',
     },
     help: {
       type: 'boolean',
@@ -55,6 +61,7 @@ export async function run(path: string) {
   }
 
   const parsedOptions: Options = {
+    check: values.check ?? false,
     help: values.help ?? false,
     logLevel: values['log-level'] as LogLevel,
     quiet: values.quiet ?? false,
@@ -69,6 +76,9 @@ export async function run(path: string) {
     console.log('  --quiet, -q      Enable quiet mode');
     console.log(
       '  --day, -d        Specify the day(s) to run. Can be repeated. Use "all" to run all days (default).',
+    );
+    console.log(
+      '  --check, -c      Check the produced solution against the saved solution in `solution.txt`',
     );
     console.log('  --help, -h       Show this help message');
     exit(0);
@@ -112,7 +122,7 @@ export async function run(path: string) {
     info(`Running module: ${basename(module)}`);
 
     try {
-      await run(module);
+      await run(module, parsedOptions);
     } catch (error) {
       throw error;
     }
