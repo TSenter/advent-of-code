@@ -12,6 +12,7 @@
     "types": ["node"],
 
     // Other Outputs
+    "noEmit": true,
     "sourceMap": true,
     "declaration": false,
 
@@ -34,6 +35,8 @@
     "noUncheckedSideEffectImports": true,
     "moduleDetection": "force",
     "skipLibCheck": true,
-    "erasableSyntaxOnly": true
+    "erasableSyntaxOnly": true,
+
+    "allowImportingTsExtensions": true
   }
 }
