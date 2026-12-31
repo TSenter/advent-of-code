@@ -1,5 +1,6 @@
 packages:
   - .
+  - packages/utils
 
 catalog:
   '@types/node': "^26.6.11"
